@@ -8,8 +8,9 @@ Pure and deterministic: no network calls, no LLMs, no fuzzy interpretation.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal, TypedDict
 from zoneinfo import ZoneInfo
 
@@ -17,6 +18,76 @@ from lunar_python import Solar, EightChar
 
 ZiHourRule = Literal["early_zi_next_day", "early_zi_same_day"]
 PrecisionMode = Literal["standard", "true_solar_time"]
+
+# ── Standard meridians for common UTC offsets ─────────────────────
+_TZ_REFERENCE_LONGITUDE: dict[str, float] = {
+    "Asia/Shanghai": 120.0, "Asia/Taipei": 120.0, "Asia/Hong_Kong": 120.0,
+    "Asia/Macau": 120.0, "Asia/Singapore": 120.0, "Asia/Kuala_Lumpur": 120.0,
+    "Asia/Manila": 120.0, "Asia/Tokyo": 135.0, "Asia/Seoul": 135.0,
+    "Asia/Bangkok": 105.0, "Asia/Ho_Chi_Minh": 105.0, "Asia/Jakarta": 105.0,
+    "Europe/London": 0.0, "Europe/Paris": 15.0, "Europe/Berlin": 15.0,
+    "Australia/Sydney": 150.0, "Australia/Melbourne": 150.0,
+    "Pacific/Auckland": 180.0,
+    "America/New_York": -75.0, "America/Chicago": -90.0,
+    "America/Denver": -105.0, "America/Los_Angeles": -120.0,
+    "America/Vancouver": -120.0, "America/Toronto": -75.0,
+}
+
+
+def _reference_longitude(tz: str) -> float:
+    """Get the standard meridian for a timezone.
+
+    Falls back to computing from the timezone's current UTC offset.
+    """
+    if tz in _TZ_REFERENCE_LONGITUDE:
+        return _TZ_REFERENCE_LONGITUDE[tz]
+    try:
+        from datetime import timezone
+        now = datetime.now(ZoneInfo(tz))
+        offset_hours = now.utcoffset().total_seconds() / 3600
+        return offset_hours * 15.0
+    except Exception:
+        return 120.0
+
+
+def _equation_of_time(day_of_year: int) -> float:
+    """Approximate Equation of Time in minutes for a given day of year.
+
+    Returns the difference (true solar time - mean solar time) in minutes,
+    ranging from roughly -14 to +16 minutes over the year.
+    """
+    b = math.radians(360.0 / 365.0 * (day_of_year - 81))
+    return 9.87 * math.sin(2 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b)
+
+
+def to_true_solar_time(
+    dt_local: datetime,
+    tz: str,
+    longitude: float,
+) -> tuple[datetime, dict]:
+    """Convert clock time to true solar time for a given longitude.
+
+    Returns (corrected_datetime, correction_details).
+    """
+    ref_lng = _reference_longitude(tz)
+    lng_correction_min = (longitude - ref_lng) * 4.0
+
+    day_of_year = dt_local.timetuple().tm_yday
+    eot_min = _equation_of_time(day_of_year)
+
+    total_correction_min = lng_correction_min + eot_min
+    corrected = dt_local + timedelta(minutes=total_correction_min)
+
+    details = {
+        "longitude": longitude,
+        "reference_longitude": ref_lng,
+        "lng_correction_min": round(lng_correction_min, 1),
+        "equation_of_time_min": round(eot_min, 1),
+        "total_correction_min": round(total_correction_min, 1),
+        "clock_time": dt_local.strftime("%Y-%m-%d %H:%M"),
+        "true_solar_time": corrected.strftime("%Y-%m-%d %H:%M"),
+    }
+    return corrected, details
 
 
 @dataclass(frozen=True)
@@ -114,6 +185,7 @@ def compute_four_pillars(
     tz: str,
     birthplace: str | None = None,
     *,
+    longitude: float | None = None,
     options: TimeEngineOptions | None = None,
 ) -> FourPillars:
     """Compute the four pillars for a given local datetime.
@@ -122,6 +194,10 @@ def compute_four_pillars(
         dt_local: Naive or timezone-aware local datetime of birth/event.
         tz: IANA timezone string (e.g. "Asia/Shanghai").
         birthplace: Optional free-text birthplace (kept in meta only).
+        longitude: Birth location longitude in degrees. When provided with
+            precision_mode="true_solar_time" (or always when longitude is
+            given), the clock time is corrected to true solar time before
+            computing the pillars.
         options: Engine options controlling Zi hour rule, precision, and sect.
 
     Returns:
@@ -135,9 +211,17 @@ def compute_four_pillars(
     else:
         dt_local = dt_local.astimezone(ZoneInfo(tz))
 
+    solar_correction = None
+    effective_dt = dt_local
+
+    if longitude is not None:
+        effective_dt, solar_correction = to_true_solar_time(
+            dt_local, tz, longitude,
+        )
+
     solar = Solar.fromYmdHms(
-        dt_local.year, dt_local.month, dt_local.day,
-        dt_local.hour, dt_local.minute, dt_local.second,
+        effective_dt.year, effective_dt.month, effective_dt.day,
+        effective_dt.hour, effective_dt.minute, effective_dt.second,
     )
     lunar = solar.getLunar()
     ec = lunar.getEightChar()
@@ -153,12 +237,15 @@ def compute_four_pillars(
         "tz": tz,
         "birthplace": birthplace,
         "zi_hour_rule": opts.zi_hour_rule,
-        "precision_mode": opts.precision_mode,
+        "precision_mode": "true_solar_time" if longitude is not None else opts.precision_mode,
         "sect": opts.sect,
         "solar_date": solar.toYmd(),
         "lunar_date": str(lunar),
         "source": "open-bazi-engine + lunar-python-zmt",
     }
+
+    if solar_correction:
+        meta["solar_time_correction"] = solar_correction
 
     return FourPillars(
         year=year,

@@ -137,6 +137,33 @@ header p {
   cursor: not-allowed;
   transform: none;
 }
+.btn-ai {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.btn-ai::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #6366f120, #a855f720, #ec489920);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-ai:hover::before { opacity: 1; }
+.btn-ai:hover {
+  border-color: #a855f760;
+  color: #e0d0ff;
+  transform: translateY(-1px);
+}
+.btn-ai span { position: relative; z-index: 1; }
+.btn-ai.copied {
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-ai.copied::before { opacity: 0; }
 
 /* ── Results ─────────────────────────────────── */
 
@@ -300,6 +327,23 @@ header p {
   color: var(--gold);
   margin-bottom: 14px;
   font-weight: 600;
+}
+.section-desc {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  font-weight: 400;
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.section-title .section-desc { margin-top: 0; margin-left: 4px; display: inline; }
+.card-desc {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 400;
+  font-family: var(--font-ui);
+  line-height: 1.4;
+  margin: -8px 0 12px;
 }
 
 /* ── Five Elements Bar ───────────────────────── */
@@ -511,6 +555,97 @@ header p {
   color: var(--gold);
 }
 
+/* ── Luck Periods ───────────────────────────── */
+
+.luck-section { margin-bottom: 36px; }
+
+.luck-timeline {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.dayun-card {
+  flex: 0 0 auto;
+  min-width: 84px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.dayun-card:hover { border-color: var(--gold-dim); }
+.dayun-card.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(201, 168, 76, 0.15);
+}
+.dayun-card.pre { opacity: 0.5; min-width: 64px; }
+.dayun-gz {
+  font-family: var(--font-cn);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.dayun-age {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.dayun-god {
+  font-size: 0.72rem;
+  color: var(--text-label);
+  margin-top: 2px;
+}
+.dayun-nayin {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+.liunian-panel {
+  display: none;
+  margin-top: 12px;
+  animation: fadeIn 0.3s ease;
+}
+.liunian-panel.visible { display: block; }
+
+.liunian-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.liunian-cell {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 6px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.liunian-cell.current {
+  border-color: var(--gold);
+}
+.liunian-gz {
+  font-family: var(--font-cn);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.liunian-year {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+.liunian-god {
+  font-size: 0.68rem;
+  color: var(--text-label);
+  margin-top: 1px;
+}
+
 /* ── Daily Section ───────────────────────────── */
 
 .daily-section {
@@ -615,6 +750,80 @@ header p {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ── City Combo Box ──────────────────────────── */
+
+.city-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.city-combo input {
+  flex: 1;
+  padding-right: 28px !important;
+}
+.city-combo-arrow {
+  position: absolute;
+  right: 10px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  pointer-events: all;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+.city-combo-arrow.open { transform: rotate(180deg); }
+
+.city-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.city-dropdown.visible { display: block; }
+.city-group-label {
+  padding: 6px 12px 4px;
+  font-size: 0.68rem;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.city-option {
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.15s;
+}
+.city-option:hover, .city-option.active {
+  background: var(--bg);
+}
+.city-option .city-name {
+  font-family: var(--font-cn);
+}
+.city-option .city-meta {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
 /* ── Responsive ──────────────────────────────── */
 
 @media (max-width: 640px) {
@@ -627,6 +836,7 @@ header p {
   .ten-gods-grid { grid-template-columns: repeat(2, 1fr); }
   header h1 { font-size: 1.6rem; }
   .pillar-stem, .pillar-branch { font-size: 1.8rem; }
+  .liunian-grid { grid-template-columns: repeat(5, 1fr); }
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -650,27 +860,33 @@ header p {
         <label>出生时间 Time</label>
         <input type="time" id="birth-time" value="14:30" step="60">
       </div>
+      <div class="form-group" style="position:relative;">
+        <label>出生城市 Birthplace</label>
+        <div class="city-combo" id="city-combo">
+          <input type="text" id="city-input" placeholder="搜索城市..." autocomplete="off" value="北京 Beijing">
+          <span class="city-combo-arrow" id="city-toggle">▾</span>
+        </div>
+        <input type="hidden" id="timezone" value="Asia/Shanghai">
+        <input type="hidden" id="longitude" value="116.41">
+        <div class="city-dropdown" id="city-dropdown"></div>
+        <div id="city-info" style="font-size:0.68rem;color:var(--text-dim);margin-top:4px;"></div>
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns: auto 1fr;">
       <div class="form-group">
-        <label>时区 Timezone</label>
-        <select id="timezone">
-          <option value="Asia/Shanghai">Asia/Shanghai (CST +8)</option>
-          <option value="Asia/Taipei">Asia/Taipei (+8)</option>
-          <option value="Asia/Hong_Kong">Asia/Hong_Kong (+8)</option>
-          <option value="Asia/Tokyo">Asia/Tokyo (JST +9)</option>
-          <option value="Asia/Seoul">Asia/Seoul (KST +9)</option>
-          <option value="Asia/Singapore">Asia/Singapore (+8)</option>
-          <option value="America/New_York">America/New_York (EST)</option>
-          <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
-          <option value="America/Chicago">America/Chicago (CST)</option>
-          <option value="Europe/London">Europe/London (GMT)</option>
-          <option value="Europe/Paris">Europe/Paris (CET)</option>
-          <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+        <label>性别 Gender</label>
+        <select id="gender" style="min-width:120px;">
+          <option value="male">男 Male</option>
+          <option value="female">女 Female</option>
         </select>
       </div>
+      <div></div>
     </div>
     <div class="btn-row">
       <button class="btn" id="btn-chart" onclick="generateChart()">排盘 Generate Chart</button>
       <button class="btn btn-secondary" id="btn-daily" onclick="generateDaily()" disabled>今日运势 Daily</button>
+      <button class="btn btn-ai" id="btn-ai" onclick="copyPrompt(false)" disabled><span>AI 解读 Copy to ChatGPT</span></button>
+      <button class="btn btn-ai" id="btn-ai-daily" onclick="copyPrompt(true)" disabled style="display:none;"><span>AI 今日解读</span></button>
     </div>
   </div>
 
@@ -681,41 +897,57 @@ header p {
 
     <!-- Four Pillars -->
     <div class="pillars-section">
-      <div class="section-title">四柱八字</div>
+      <div class="section-title">四柱八字 <span class="section-desc">— 由出生年、月、日、时推算的天干地支，是整个命盘的基础</span></div>
+      <div id="solar-correction" style="display:none;font-size:0.78rem;color:var(--gold-dim);margin-bottom:12px;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border-accent);border-radius:6px;"></div>
       <div class="pillars-grid" id="pillars-grid"></div>
       <div class="special-row" id="special-points"></div>
     </div>
 
     <!-- Tags -->
-    <div class="tags-row" id="tags-row" style="margin-bottom: 28px;"></div>
+    <div style="margin-bottom: 28px;">
+      <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:8px;">命盘特征速览</div>
+      <div class="tags-row" id="tags-row"></div>
+    </div>
 
     <!-- Analysis panels -->
     <div class="analysis-grid">
       <div class="analysis-card">
         <div class="card-title">五行分布</div>
+        <div class="card-desc">命盘中木、火、土、金、水各占多少，反映天生的能量偏向</div>
         <div class="element-bars" id="element-bars"></div>
       </div>
       <div class="analysis-card">
         <div class="card-title">日主旺衰</div>
+        <div class="card-desc">日主（代表你自己的那个天干）在整个命盘中是强还是弱</div>
         <div class="strength-display" id="strength-display"></div>
       </div>
       <div class="analysis-card">
         <div class="card-title">格局</div>
+        <div class="card-desc">命盘的核心结构模式，影响事业方向与人生主题</div>
         <div class="ge-ju-display" id="ge-ju-display"></div>
       </div>
       <div class="analysis-card">
         <div class="card-title">十神总览</div>
+        <div class="card-desc">每个天干与日主的关系，代表人际、财富、权力等不同能量</div>
         <div class="ten-gods-grid" id="ten-gods-grid"></div>
       </div>
       <div class="analysis-card full-width">
         <div class="card-title">合冲刑害破</div>
+        <div class="card-desc">地支和天干之间的互动关系 — 合为助力，冲为张力，刑害破为需要留意的暗流</div>
         <div class="interaction-list" id="interaction-list"></div>
       </div>
     </div>
 
+    <!-- Luck Periods -->
+    <div class="luck-section" id="luck-section" style="display:none;">
+      <div class="section-title">大运流年 <span class="section-desc">— 每十年一步大运，每年一个流年，标记人生不同阶段的能量主题</span></div>
+      <div id="luck-meta" style="font-size:0.8rem;color:var(--text-dim);margin-bottom:16px;"></div>
+      <div id="luck-timeline"></div>
+    </div>
+
     <!-- Daily overlay -->
     <div class="daily-section" id="daily-section" style="display:none;">
-      <div class="section-title">今日运势</div>
+      <div class="section-title">今日运势 <span class="section-desc">— 今天的天干地支与你命盘的互动，看今日宜忌</span></div>
       <div id="daily-content"></div>
     </div>
 
@@ -723,6 +955,184 @@ header p {
 </div>
 
 <script>
+/* ── City Combo Box ─────────────────────────── */
+
+let allCities = [];
+let cityDropdownOpen = false;
+let selectedCityIdx = -1;
+
+const COUNTRY_GROUPS = [
+  {key: 'CN', label: '中国大陆'},
+  {key: 'HK,TW,MO', label: '港澳台'},
+  {key: 'JP,KR,SG,MY,TH,VN,ID,PH', label: '亚洲其他'},
+  {key: 'US,CA', label: '北美'},
+  {key: 'GB,FR,DE', label: '欧洲'},
+  {key: 'AU,NZ', label: '大洋洲'},
+];
+
+(async function loadCities() {
+  try {
+    const res = await fetch('/api/cities');
+    allCities = await res.json();
+    updateCityInfo();
+  } catch(e) { console.warn('Failed to load cities', e); }
+})();
+
+function updateCityInfo() {
+  const lng = parseFloat(document.getElementById('longitude').value);
+  const tz = document.getElementById('timezone').value;
+  const el = document.getElementById('city-info');
+  if (lng && el) {
+    el.textContent = `${tz} · 经度 ${lng.toFixed(2)}° → 真太阳时校正`;
+  }
+}
+
+function filterCities(query) {
+  if (!query) return allCities;
+  const q = query.toLowerCase();
+  return allCities.filter(c =>
+    c.name.includes(q) ||
+    c.en.toLowerCase().includes(q) ||
+    (c.province && c.province.includes(q))
+  );
+}
+
+function groupCities(cities) {
+  const groups = [];
+  for (const g of COUNTRY_GROUPS) {
+    const keys = g.key.split(',');
+    const matched = cities.filter(c => keys.includes(c.country));
+    if (matched.length) groups.push({label: g.label, cities: matched});
+  }
+  const knownKeys = new Set(COUNTRY_GROUPS.flatMap(g => g.key.split(',')));
+  const other = cities.filter(c => !knownKeys.has(c.country));
+  if (other.length) groups.push({label: '其他', cities: other});
+  return groups;
+}
+
+function renderCityDropdown(cities) {
+  const dd = document.getElementById('city-dropdown');
+  const arrow = document.getElementById('city-toggle');
+
+  if (!cities.length) {
+    dd.innerHTML = '<div style="padding:12px;color:var(--text-dim);font-size:0.82rem;text-align:center;">无匹配城市</div>';
+    dd.classList.add('visible');
+    arrow.classList.add('open');
+    cityDropdownOpen = true;
+    window._flatCityList = [];
+    return;
+  }
+
+  const groups = groupCities(cities);
+  let flatList = [];
+  let html = '';
+
+  for (const g of groups) {
+    html += `<div class="city-group-label">${g.label}</div>`;
+    for (const c of g.cities) {
+      const idx = flatList.length;
+      const province = c.province ? `${c.province} · ` : '';
+      html += `<div class="city-option" data-idx="${idx}" onmousedown="selectCity(${idx})">
+        <span class="city-name">${c.name} ${c.en}</span>
+        <span class="city-meta">${province}${c.tz}</span>
+      </div>`;
+      flatList.push(c);
+    }
+  }
+
+  dd.innerHTML = html;
+  dd.classList.add('visible');
+  arrow.classList.add('open');
+  cityDropdownOpen = true;
+  selectedCityIdx = -1;
+  window._flatCityList = flatList;
+}
+
+function closeCityDropdown() {
+  document.getElementById('city-dropdown').classList.remove('visible');
+  document.getElementById('city-toggle').classList.remove('open');
+  cityDropdownOpen = false;
+}
+
+function selectCity(idx) {
+  const list = window._flatCityList || [];
+  const c = list[idx];
+  if (!c) return;
+  document.getElementById('city-input').value = `${c.name} ${c.en}`;
+  document.getElementById('timezone').value = c.tz;
+  document.getElementById('longitude').value = c.lng;
+  closeCityDropdown();
+  updateCityInfo();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('city-input');
+  const toggle = document.getElementById('city-toggle');
+  const dd = document.getElementById('city-dropdown');
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (cityDropdownOpen) {
+      closeCityDropdown();
+    } else {
+      input.value = '';
+      input.focus();
+      renderCityDropdown(allCities);
+    }
+  });
+
+  input.addEventListener('focus', () => {
+    const q = input.value.trim();
+    const isFullCity = allCities.some(c => `${c.name} ${c.en}` === q);
+    if (isFullCity) {
+      input.value = '';
+      renderCityDropdown(allCities);
+    } else {
+      renderCityDropdown(filterCities(q));
+    }
+  });
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    renderCityDropdown(filterCities(q));
+  });
+
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      closeCityDropdown();
+      const lng = document.getElementById('longitude').value;
+      if (!lng) {
+        input.value = '北京 Beijing';
+        document.getElementById('timezone').value = 'Asia/Shanghai';
+        document.getElementById('longitude').value = '116.41';
+        updateCityInfo();
+      }
+    }, 200);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const opts = dd.querySelectorAll('.city-option');
+    if (!opts.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedCityIdx = Math.min(selectedCityIdx + 1, opts.length - 1);
+      opts.forEach((o, i) => o.classList.toggle('active', i === selectedCityIdx));
+      opts[selectedCityIdx]?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedCityIdx = Math.max(selectedCityIdx - 1, 0);
+      opts.forEach((o, i) => o.classList.toggle('active', i === selectedCityIdx));
+      opts[selectedCityIdx]?.scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (selectedCityIdx >= 0) selectCity(selectedCityIdx);
+    } else if (e.key === 'Escape') {
+      closeCityDropdown();
+      input.blur();
+    }
+  });
+});
+
 const STEM_ELEMENT = {
   '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土',
   '己':'土','庚':'金','辛':'金','壬':'水','癸':'水'
@@ -753,6 +1163,9 @@ async function generateChart() {
   const date = document.getElementById('birth-date').value;
   const time = document.getElementById('birth-time').value;
   const tz = document.getElementById('timezone').value;
+  const gender = document.getElementById('gender').value;
+  const lngVal = document.getElementById('longitude').value;
+  const longitude = lngVal ? parseFloat(lngVal) : null;
 
   if (!date || !time) return;
 
@@ -763,22 +1176,27 @@ async function generateChart() {
   document.getElementById('loading').classList.add('visible');
   document.getElementById('btn-chart').disabled = true;
   document.getElementById('daily-section').style.display = 'none';
+  document.getElementById('btn-ai').disabled = true;
+  document.getElementById('btn-ai-daily').disabled = true;
+  document.getElementById('btn-ai-daily').style.display = 'none';
 
   try {
     const res = await fetch('/api/chart', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({birth_datetime: dt, timezone: tz})
+      body: JSON.stringify({birth_datetime: dt, timezone: tz, gender, longitude})
     });
     if (!res.ok) {
       const err = await res.json();
       throw new Error(err.detail || 'Request failed');
     }
     const data = await res.json();
-    lastChartData = {birth_datetime: dt, timezone: tz};
+    lastChartData = {birth_datetime: dt, timezone: tz, gender, longitude};
     renderChart(data);
     document.getElementById('results').classList.add('visible');
     document.getElementById('btn-daily').disabled = false;
+    document.getElementById('btn-ai').disabled = false;
+    document.getElementById('btn-ai-daily').style.display = 'none';
   } catch (e) {
     document.getElementById('error').textContent = e.message;
     document.getElementById('error').classList.add('visible');
@@ -794,12 +1212,28 @@ function renderChart(data) {
 
   renderPillars(fp);
   renderSpecialPoints(fp);
+  renderSolarCorrection(fp.meta);
   renderElements(s.five_elements);
   renderStrength(s.strength);
   renderGeJu(s.ge_ju);
   renderTenGods(s.ten_gods, fp);
   renderInteractions(s.interactions);
   renderTags(s.tags);
+  if (data.luck) renderLuck(data.luck);
+}
+
+function renderSolarCorrection(meta) {
+  const el = document.getElementById('solar-correction');
+  if (!el) return;
+  const sc = meta?.solar_time_correction;
+  if (!sc) {
+    el.style.display = 'none';
+    return;
+  }
+  const sign = sc.total_correction_min >= 0 ? '+' : '';
+  el.style.display = 'block';
+  el.innerHTML = `真太阳时校正: 钟表时间 ${sc.clock_time} → 真太阳时 <strong>${sc.true_solar_time}</strong> `
+    + `<span style="color:var(--text-dim)">(经度差 ${sc.lng_correction_min > 0 ? '+' : ''}${sc.lng_correction_min}分 + 均时差 ${sc.equation_of_time_min > 0 ? '+' : ''}${sc.equation_of_time_min}分 = ${sign}${sc.total_correction_min}分)</span>`;
 }
 
 function renderPillars(fp) {
@@ -1017,6 +1451,7 @@ async function generateDaily() {
       body: JSON.stringify({
         birth_datetime: lastChartData.birth_datetime,
         timezone: lastChartData.timezone,
+        longitude: lastChartData.longitude,
         today_datetime: todayDt,
         today_timezone: lastChartData.timezone,
       })
@@ -1029,11 +1464,165 @@ async function generateDaily() {
     renderDaily(data);
     document.getElementById('daily-section').style.display = 'block';
     document.getElementById('daily-section').scrollIntoView({behavior: 'smooth', block: 'start'});
+    const btnAiDaily = document.getElementById('btn-ai-daily');
+    btnAiDaily.style.display = '';
+    btnAiDaily.disabled = false;
   } catch (e) {
     document.getElementById('error').textContent = e.message;
     document.getElementById('error').classList.add('visible');
   } finally {
     document.getElementById('btn-daily').disabled = false;
+  }
+}
+
+/* ── Luck Periods ──────────────────────────── */
+
+let activeDaYunIdx = null;
+
+function renderLuck(luck) {
+  document.getElementById('luck-section').style.display = 'block';
+  const dir = luck.forward ? '顺行 Forward' : '逆行 Backward';
+  document.getElementById('luck-meta').innerHTML =
+    `${luck.gender === 'female' ? '女' : '男'}命 · ${dir} · 起运: ${luck.start_age_years}岁${luck.start_age_months}月${luck.start_age_days}日`;
+
+  const timeline = document.getElementById('luck-timeline');
+  const now = new Date();
+  const currentYear = now.getFullYear();
+
+  let currentDyIdx = null;
+  for (const dy of luck.da_yun) {
+    if (currentYear >= dy.start_year && currentYear <= dy.end_year) {
+      currentDyIdx = dy.index;
+      break;
+    }
+  }
+
+  let cardsHtml = '';
+  for (const dy of luck.da_yun) {
+    const isActive = dy.index === currentDyIdx;
+    const isPre = !dy.gan_zhi;
+    const stem = dy.stem || '';
+    const stemEl = STEM_ELEMENT[stem] || '';
+    const cls = `dayun-card${isActive ? ' active' : ''}${isPre ? ' pre' : ''}`;
+
+    if (isPre) {
+      cardsHtml += `<div class="${cls}" data-idx="${dy.index}" onclick="toggleLiuNian(${dy.index})">
+        <div class="dayun-gz" style="font-size:0.9rem;color:var(--text-dim)">早运</div>
+        <div class="dayun-age">${dy.start_age}-${dy.end_age}岁</div>
+        <div class="dayun-age">${dy.start_year}-${dy.end_year}</div>
+      </div>`;
+    } else {
+      cardsHtml += `<div class="${cls}" data-idx="${dy.index}" onclick="toggleLiuNian(${dy.index})">
+        <div class="dayun-gz"><span style="color:${elColor(stemEl)}">${stem}</span><span style="color:${elColor(STEM_ELEMENT[dy.hidden_stems?.[0]] || '')}">${dy.branch}</span></div>
+        <div class="dayun-god">${dy.ten_god}</div>
+        <div class="dayun-age">${dy.start_age}-${dy.end_age}岁</div>
+        <div class="dayun-age">${dy.start_year}-${dy.end_year}</div>
+        <div class="dayun-nayin">${dy.na_yin}</div>
+      </div>`;
+    }
+  }
+
+  timeline.innerHTML = `
+    <div class="luck-timeline">${cardsHtml}</div>
+    <div class="liunian-panel" id="liunian-panel"></div>
+  `;
+
+  if (currentDyIdx !== null) toggleLiuNian(currentDyIdx);
+  window._luckData = luck;
+}
+
+function toggleLiuNian(idx) {
+  const luck = window._luckData;
+  if (!luck) return;
+
+  const panel = document.getElementById('liunian-panel');
+  const cards = document.querySelectorAll('.dayun-card');
+
+  if (activeDaYunIdx === idx) {
+    activeDaYunIdx = null;
+    panel.classList.remove('visible');
+    cards.forEach(c => c.classList.remove('active'));
+    return;
+  }
+
+  activeDaYunIdx = idx;
+  cards.forEach(c => {
+    c.classList.toggle('active', parseInt(c.dataset.idx) === idx);
+  });
+
+  const dy = luck.da_yun.find(d => d.index === idx);
+  if (!dy || !dy.liu_nian.length) {
+    panel.classList.remove('visible');
+    return;
+  }
+
+  const currentYear = new Date().getFullYear();
+  let html = '<div class="liunian-grid">';
+  for (const ln of dy.liu_nian) {
+    const isCurrent = ln.year === currentYear;
+    const stem = ln.stem || '';
+    const stemEl = STEM_ELEMENT[stem] || '';
+    const branchEl = STEM_ELEMENT[ln.hidden_stems?.[0]] || '';
+    html += `<div class="liunian-cell${isCurrent ? ' current' : ''}">
+      <div class="liunian-gz"><span style="color:${elColor(stemEl)}">${stem}</span><span style="color:${elColor(branchEl)}">${ln.branch}</span></div>
+      <div class="liunian-god">${ln.ten_god}</div>
+      <div class="liunian-year">${ln.year} (${ln.age}岁)</div>
+    </div>`;
+  }
+  html += '</div>';
+  panel.innerHTML = html;
+  panel.classList.add('visible');
+}
+
+async function copyPrompt(includeDaily) {
+  if (!lastChartData) return;
+
+  const btnId = includeDaily ? 'btn-ai-daily' : 'btn-ai';
+  const btn = document.getElementById(btnId);
+  btn.disabled = true;
+  const origText = btn.querySelector('span').textContent;
+  btn.querySelector('span').textContent = '生成中...';
+
+  try {
+    const body = {
+      birth_datetime: lastChartData.birth_datetime,
+      timezone: lastChartData.timezone,
+      gender: lastChartData.gender,
+      longitude: lastChartData.longitude,
+      include_daily: includeDaily,
+    };
+    if (includeDaily) {
+      const now = new Date();
+      body.today_datetime = now.getFullYear() + '-' +
+        String(now.getMonth()+1).padStart(2,'0') + '-' +
+        String(now.getDate()).padStart(2,'0') + 'T' +
+        String(now.getHours()).padStart(2,'0') + ':' +
+        String(now.getMinutes()).padStart(2,'0') + ':00';
+      body.today_timezone = lastChartData.timezone;
+    }
+
+    const res = await fetch('/api/prompt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('Failed to generate prompt');
+    const data = await res.json();
+
+    await navigator.clipboard.writeText(data.prompt);
+    btn.classList.add('copied');
+    btn.querySelector('span').textContent = 'Copied!  →  paste into ChatGPT / Claude';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.querySelector('span').textContent = origText;
+      btn.disabled = false;
+    }, 3000);
+  } catch (e) {
+    btn.querySelector('span').textContent = 'Failed — try again';
+    setTimeout(() => {
+      btn.querySelector('span').textContent = origText;
+      btn.disabled = false;
+    }, 2000);
   }
 }
 
